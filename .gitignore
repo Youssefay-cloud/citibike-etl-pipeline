@@ -1,0 +1,10 @@
+raw_data/
+data/
+docs/
+*.csv
+.venv/
+*.pyc
+.env
+.pytest_cache/
+.ruff_cache/
+*.parquet
