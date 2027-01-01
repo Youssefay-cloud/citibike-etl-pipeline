@@ -1,0 +1,117 @@
+apiVersion: v3.0.2
+kind: DataContract
+id: c5c9e7fb-9457-4933-9fc0-798d2428d214
+name: Citi Bike accepted rides
+version: 1.0.0
+status: active
+domain: mobility
+
+servers:
+  - server: local
+    type: local
+    format: parquet
+    path: ./data/processed/accepted.parquet
+
+schema:
+  - name: accepted
+    description: Cleaned, validated NYC Citi Bike rides ready for BigQuery load.
+    quality:
+      - metric: rowCount
+        mustBeGreaterThan: 0
+    properties:
+      - name: ride_id
+        logicalType: string
+        required: true
+        primaryKey: true
+        unique: true
+        description: Unique trip identifier.
+
+      - name: rideable_type
+        logicalType: string
+        required: true
+        logicalTypeOptions:
+          enum:
+            - classic_bike
+            - electric_bike
+        description: Type of bike used for the trip.
+
+      - name: started_at
+        logicalType: timestamp
+        required: true
+        description: Local NYC timestamp when the ride started.
+
+      - name: ended_at
+        logicalType: timestamp
+        required: true
+        description: Local NYC timestamp when the ride ended.
+
+      - name: start_station_name
+        logicalType: string
+        required: false
+        description: Name of the starting docking station.
+
+      - name: start_station_id
+        logicalType: string
+        required: false
+        description: Identifier of the starting station (kept as string to preserve formatting).
+
+      - name: end_station_name
+        logicalType: string
+        required: false
+        description: Name of the ending docking station (nullable for undocked/timed-out rides).
+
+      - name: end_station_id
+        logicalType: string
+        required: false
+        description: Identifier of the ending station (includes NJ JC*/HB* alphanumeric IDs).
+
+      - name: start_lat
+        logicalType: number
+        required: false
+        description: Starting station latitude.
+
+      - name: start_lng
+        logicalType: number
+        required: false
+        description: Starting station longitude.
+
+      - name: end_lat
+        logicalType: number
+        required: false
+        description: Ending station latitude.
+
+      - name: end_lng
+        logicalType: number
+        required: false
+        description: Ending station longitude.
+
+      - name: member_casual
+        logicalType: string
+        required: true
+        logicalTypeOptions:
+          enum:
+            - member
+            - casual
+        description: Rider subscription type.
+
+      - name: ride_date
+        logicalType: date
+        required: true
+        description: Calendar date of started_at (used for BigQuery partitioning).
+
+      - name: duration_sec
+        logicalType: number
+        required: true
+        logicalTypeOptions:
+          exclusiveMinimum: 0
+        description: Elapsed ride duration in seconds (must be strictly positive).
+
+      - name: under_60s
+        logicalType: boolean
+        required: true
+        description: True for rides shorter than 60 seconds.
+
+      - name: is_long_trip
+        logicalType: boolean
+        required: true
+        description: True for rides exceeding 24 hours (system auto-closed rentals).
